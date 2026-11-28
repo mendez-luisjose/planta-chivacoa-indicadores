@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body>
-<section id="login-screen" class="login-screen" aria-labelledby="login-title">
+<section id="session-pending" class="session-pending" role="status"><img src="/empresas-polar.png" alt="Empresas Polar" width="200" height="72"><p>Preparando tus indicadores…</p></section>
+<section id="login-screen" hidden class="login-screen" aria-labelledby="login-title">
   <div class="login-card">
     <img class="brand-logo" src="/empresas-polar.png" alt="Empresas Polar" width="200" height="72">
     <h1 id="login-title">Bienvenido a Chivacoa</h1>
@@ -28,20 +29,20 @@
   <a class="skip" href="#main">Ir al contenido</a>
   <header class="topbar">
     <div class="identity"><img class="brand-logo" src="/empresas-polar.png" alt="Empresas Polar" width="200" height="72"><span class="divider"></span><span class="plant">Planta Chivacoa</span></div>
-    <div class="account-bar"><span id="account-name"></span><span class="source-badge">7 fuentes · Solo 0713</span><button id="logout" class="text-button" type="button">Cerrar sesión</button></div>
+    <div class="account-bar"><span id="account-name"></span><button id="logout" class="text-button" type="button">Cerrar sesión</button></div>
   </header>
   <main id="main">
     <div class="page-heading"><div><h1>Cadena de suministro</h1><p>Una vista compartida del desempeño de la planta.</p></div><button id="export" type="button" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>Exportar vista</button></div>
-    <div class="publication-bar"><span id="publication-date"></span><button id="check-updates" type="button" class="text-button">Actualizar datos</button></div>
+    <div class="publication-bar"><span id="publication-date"></span><button id="check-updates" type="button" class="button refresh-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-2L20 8M4 16l2.3 3A7 7 0 0 0 18 17"/></svg><span>Actualizar datos</span></button></div>
     <p id="publication-connection" class="method" role="status"></p>
     <div id="new-publication" class="new-publication" role="status" hidden><span id="new-publication-text"></span><button id="load-new-version" type="button" class="button">Ver nueva versión</button></div>
     <section id="admin-updates" class="panel admin-updates" aria-labelledby="updates-title" hidden>
-      <div class="panel-title"><div><h2 id="updates-title">Actualizar información</h2><p>Carga una fuente, revisa sus datos y publica la nueva versión para todos los usuarios.</p></div></div>
+      <div class="panel-title"><div><h2 id="updates-title">Actualizar información</h2><p>Carga el archivo actualizado, revisa los resultados y publica la nueva versión.</p></div></div>
       <div class="upload-content">
         <p id="local-upload-note" class="notice" hidden>Las cargas se almacenan de forma privada en Supabase.</p>
         <p id="processor-status" class="method"></p>
         <form id="upload-form" class="upload-form">
-          <div class="filter"><label for="upload-source">Fuente que vas a actualizar</label><select id="upload-source"><option value="bw">Cumplimiento BW · solo 0713</option><option value="zindii">Productividad SAP · Zindii</option><option value="observations">Causas de incumplimiento y metas</option><option value="weekly">Plan de necesidades confirmado</option><option value="monthly">Volumen mensual Chivacoa</option><option value="yields">Resultados de rendimientos de harina</option><option value="pbix">Power BI · cumplimiento de 0713</option></select></div>
+          <div class="filter"><label for="upload-source">Información que vas a actualizar</label><select id="upload-source"><option value="bw">Cumplimiento BW · solo 0713</option><option value="zindii">Productividad SAP · Zindii</option><option value="observations">Causas de incumplimiento y metas</option><option value="weekly">Plan de necesidades confirmado</option><option value="monthly">Volumen mensual Chivacoa</option><option value="yields">Resultados de rendimientos de harina</option><option value="pbix">Power BI · cumplimiento de 0713</option></select></div>
           <div class="filter"><label for="upload-file">Archivo XLSX o PBIX · máximo 10 MB</label><input id="upload-file" type="file" accept=".xlsx" required></div>
           <button id="validate-import" class="button" type="submit">Cargar y validar</button>
         </form>
@@ -50,7 +51,7 @@
         <details class="version-details"><summary>Versiones anteriores</summary><p id="history-empty">Aún no hay actualizaciones publicadas desde el panel.</p><div class="history-tools"><label for="version-history" class="sr-only">Versión anterior</label><select id="version-history"></select><button id="refresh-history" class="text-button" type="button">Consultar historial</button><button id="restore-version" class="button" type="button" disabled>Restaurar versión</button></div></details>
       </div>
     </section>
-    <div id="data-notice" class="notice"><strong>Centro 0713 · Cumplimiento BW y productividad SAP.</strong> Corte del archivo: 14/11/2026. 429 registros únicos del 28/09 al 14/11/2026. El Excel confirma los volúmenes del PBIX; no añade fechas nuevas. Sin registros de Agua para Chivacoa en esta fuente. Productividad Zindii: 5.032 registros del 29/09/2025 al 14/11/2026. Actualización por archivo.</div>
+    <nav class="section-nav" aria-label="Secciones del dashboard"><a href="#overview">Resumen</a><a href="#prod-title">Productividad</a><a href="#weekly-title">Plan semanal</a><a href="#monthly-title">Volumen mensual</a><a href="#yield-title">Rendimientos</a></nav><p id="data-notice" class="data-cut"></p>
     <section class="filters" aria-label="Filtros del dashboard">
       <div class="filter"><label for="category">Categoría</label><select id="category"><option value="all">Todas las categorías</option><option>Harina de Maíz</option><option>Mascotas</option><option>ABA</option><option>Aceites</option><option>Agua</option></select></div>
       <div class="filter"><label for="frequency">Frecuencia</label><select id="frequency"><option value="daily">Diaria</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option></select></div>
@@ -59,40 +60,40 @@
       <button type="button" id="reset" class="text-button">Restablecer</button>
     </section>
     <p id="filter-error" class="error" role="alert" hidden></p>
-    <div class="section-heading"><h2>Resumen del período</h2><span id="scope"></span></div>
-    <p class="method">Promedio de los porcentajes almacenados en Power BI; se excluyen valores vacíos. CPP es un cálculo semanal registrado en determinados días; no equivale a cumplimiento diario.</p>
+    <div id="overview" class="section-heading"><h2>Resumen del período</h2><span id="scope"></span></div>
+    <p class="method">Promedios del período seleccionado. CPP corresponde al programa semanal; los valores sin dato se excluyen.</p>
     <section id="metrics" class="metrics" aria-label="Indicadores del período"></section>
     <div class="charts">
-      <section class="panel"><div class="panel-title"><div><h2>Evolución del cumplimiento</h2><p>Promedio de CPP · porcentaje</p></div><span class="legend"><i></i> CPP <span class="target-key"></span> Umbral CPP</span></div><div id="trend" class="trend"></div></section>
-      <section class="panel"><div class="panel-title"><div><h2>Por categoría</h2><p>Promedio de CPP en el período</p></div></div><div id="comparison" class="comparison"></div><p class="panel-note">Regla original: CPP mayor a 95 % se muestra en verde. Un valor igual o inferior se muestra en rojo.</p></section>
+      <section class="panel trend-panel"><div class="panel-title"><div><h2>Evolución del cumplimiento</h2><p id="trend-description">Resultado y umbral del indicador seleccionado</p></div></div><div class="chart-tools"><div id="chart-metric" class="chart-toggle" role="group" aria-label="Indicador de la gráfica"><button type="button" data-metric="cpp" aria-pressed="true">CPP</button><button type="button" data-metric="cat" aria-pressed="false">CAT</button><button type="button" data-metric="fill" aria-pressed="false">FillRates</button></div><span class="legend"><i></i> Resultado <span class="target-key"></span> Umbral</span></div><div id="trend" class="trend"></div></section>
+      <section class="panel"><div class="panel-title"><div><h2>Por categoría</h2><p id="comparison-description">Resultado del indicador seleccionado</p></div></div><div id="comparison" class="comparison"></div><p class="panel-note">La marca vertical indica el umbral del indicador.</p></section>
     </div>
     <section class="panel detail"><div class="panel-title"><div><h2>Detalle de indicadores</h2><p>Valores agrupados según los filtros seleccionados.</p></div><span id="row-count"></span></div>
       <div class="table-wrap"><table><caption class="sr-only">Indicadores del PBIX por período y categoría</caption><thead><tr><th scope="col">Período</th><th scope="col">Categoría</th><th scope="col" class="number">CPP</th><th scope="col" class="number">CAT</th><th scope="col" class="number">FillRates</th><th scope="col" class="number">Real (TM)</th><th scope="col" class="number">Programa (TM)</th><th scope="col">Estado CPP</th></tr></thead><tbody id="rows"></tbody></table></div>
-      <p class="panel-note">Fuente: tabla Cumplimientos, centro 0713. Se conservan los porcentajes calculados del PBIX, incluidos ceros y vacíos. CPP > 95 %, CAT > 85 % y FillRates > 93 % se muestran en verde según las medidas originales. Las agrupaciones temporales no recalculan las columnas DAX.</p>
+      <p class="panel-note">Sobre umbral: CPP > 95 %, CAT > 85 % y FillRates > 93 %. Los valores sin dato se muestran con una raya.</p>
     </section>
     <section class="panel productivity-panel" aria-labelledby="prod-title">
-      <div class="panel-title"><div><h2 id="prod-title">Productividad por línea</h2><p>Fuente SAP: Zindii ejercicio 2026-2027.xlsx. Usa las fechas del panel y sus propios filtros de categoría y línea.</p></div></div>
+      <div class="panel-title"><div><h2 id="prod-title">Productividad por línea</h2><p>Productividad y resultados por línea para el período seleccionado.</p></div></div>
       <div class="product-tools"><div class="filter"><label for="prod-category">Categoría de productividad</label><select id="prod-category"><option value="all">Todas las categorías</option></select></div><div class="filter"><label for="prod-line">Línea</label><select id="prod-line"><option value="all">Todas las líneas</option></select></div><span id="prod-count" role="status"></span></div>
-      <div class="production-summary" id="prod-summary"></div><p class="productivity-target" id="prod-target" role="status"></p>
+      <div class="production-summary" id="prod-summary"></div><div id="productivity-chart" class="data-bars" aria-label="Productividad por línea"></div><p class="productivity-target" id="prod-target" role="status"></p>
       <p class="panel-note">Productividad = suma de cantidad entregada / suma de producción-tiempo-trabajo. No es el promedio de porcentajes. Las cantidades se convierten de KG a TM. Las horas se suman por registro y línea; no representan horas transcurridas de toda la planta.</p>
       <div class="table-wrap"><table><caption class="sr-only">Productividad y paradas por línea del Excel Zindii</caption><thead><tr><th scope="col">Línea</th><th scope="col" class="number">Registros</th><th scope="col" class="number">Entregado (TM)</th><th scope="col" class="number">Base trabajo (TM)</th><th scope="col" class="number">Productividad</th><th scope="col" class="number">Máquina (h)</th><th scope="col" class="number">Paradas no previstas (h)</th></tr></thead><tbody id="prod-rows"></tbody></table></div>
       <p class="panel-note" id="prod-coverage"></p>
-      <details class="source-details"><summary>Conciliación y cobertura de Zindii</summary><p>5.032 registros únicos. Frente al PBIX: 4.222 coincidencias dentro del redondeo, 784 registros sin coincidencia y 26 con diferencias en cantidad entregada o base de trabajo. Esta sección utiliza únicamente el Excel Zindii y no suma los registros del PBIX. Los indicadores de cumplimiento mantienen su fuente anterior.</p><p>Se conservan las fechas originales de 2025 y 2026. Las categorías vacías se completan solo cuando el código tiene una categoría única en Materiales del PBIX; el resto aparece como Sin clasificar. La cobertura de Agua sigue pendiente.</p></details>
+      
     </section>
     <section class="panel weekly-panel" aria-labelledby="weekly-title">
-      <div class="panel-title"><div><h2 id="weekly-title">Plan de necesidades confirmado</h2><p>Plan de necesidades confirmado para la siguiente semana. Fuente: PDN semanas Chivacoa.xlsx. Ejercicio 26–27, semanas 40 a 47. Usa sus propios filtros; las fechas de cumplimiento no limitan esta sección.</p></div></div>
+      <div class="panel-title"><div><h2 id="weekly-title">Plan de necesidades confirmado</h2><p>Plan de necesidades confirmado para la siguiente semana.</p></div></div>
       <div class="product-tools"><div class="filter"><label for="weekly-week">Semana del ejercicio</label><select id="weekly-week"><option value="all">Todas las semanas</option></select></div><div class="filter"><label for="weekly-category">Categoría del plan</label><select id="weekly-category"><option value="all">Todas las categorías</option><option>Harina de Maíz</option><option>ABA</option><option>Mascotas</option></select></div><span id="weekly-count" role="status"></span></div>
       <div id="weekly-summary" class="production-summary"></div>
       <div class="table-wrap"><table><caption class="sr-only">Confirmaciones semanales declaradas por categoría en toneladas</caption><thead><tr><th scope="col">Semana</th><th scope="col">Ejercicio</th><th scope="col">Fecha original</th><th scope="col">Categoría</th><th scope="col" class="number">Plan confirmado (TM)</th><th scope="col">Revisión de fecha</th></tr></thead><tbody id="weekly-rows"></tbody></table></div>
       <p class="panel-note" id="weekly-notes">La columna Observaciones contiene el plan de necesidades confirmado, según la aclaración de la responsable. Se conserva la semana declarada y no se desplaza automáticamente a otra fecha. Semana 45: la fecha original 29/10/2026 corresponde a la semana ISO 44; se conserva pendiente de revisión.</p>
     </section>
     <section class="panel monthly-panel" aria-labelledby="monthly-title">
-      <div class="panel-title"><div><h2 id="monthly-title">Volumen mensual · Chivacoa 0713</h2><p>Fuente: Volumen mensual plantas - 0713.xlsx. Real y programa en toneladas; filtros propios por ejercicio, mes y categoría.</p></div></div>
+      <div class="panel-title"><div><h2 id="monthly-title">Volumen mensual · Chivacoa 0713</h2><p>Producción real y programada por categoría, en toneladas.</p></div></div>
       <div class="product-tools"><div class="filter"><label for="monthly-fiscal">Ejercicio mensual</label><select id="monthly-fiscal"><option>26-27</option><option>25-26</option></select></div><div class="filter"><label for="monthly-month">Mes</label><select id="monthly-month"></select></div><div class="filter"><label for="monthly-category">Categoría mensual</label><select id="monthly-category"><option value="all">Todas las categorías</option></select></div></div>
-      <div class="production-summary" id="monthly-summary"></div>
+      <div class="production-summary" id="monthly-summary"></div><div class="volume-chart"><div class="chart-caption"><h3>Real frente a programa</h3><span class="legend"><i></i> Real <i class="plan-key"></i> Programa</span></div><div id="monthly-chart" class="data-bars"></div></div>
       <p class="panel-note" id="monthly-coverage" role="status"></p>
       <div class="table-wrap"><table><caption class="sr-only">Real y programa mensual exclusivos de Chivacoa 0713</caption><thead><tr><th scope="col">Mes</th><th scope="col">Categoría</th><th scope="col" class="number">Real (TM)</th><th scope="col" class="number">Programa (TM)</th><th scope="col" class="number">Real / programa</th><th scope="col">Cobertura</th></tr></thead><tbody id="monthly-rows"></tbody></table></div>
-      <details class="source-details"><summary>Criterios y datos por revisar</summary><p>Las sumas comparan las mismas categorías: ABA, HPM, Mascotas, Hojuela Industrial y Crudo de maíz. Los totales de programa del Excel omiten algunos conceptos incluidos en el total real; por eso se suman aquí las columnas de categoría, sin duplicar los totales del archivo.</p><p>Los meses vacíos se muestran sin datos aunque el Excel calcule un total cero. Noviembre de 2026 contiene únicamente Hojuela Industrial y Crudo de maíz. Enero de 2026: programa HPM escrito como «14,361,12»; se conserva en el original y se muestra por revisar. Las hojas de resúmenes y gráficos no se importan nuevamente.</p><p>Esta sección usa únicamente el archivo entregado para Chivacoa 0713. No se suma con los volúmenes diarios, la confirmación semanal ni las cantidades por proceso de Zindii. La selección de fechas del encabezado no altera los meses completos de esta sección.</p></details>
+      
     </section>
     <section class="panel yields-panel" aria-labelledby="yield-title">
       <div class="panel-title"><div><h2 id="yield-title">Rendimientos de harinas · Chivacoa 0713</h2><p>Blanco, Mezcla e Integral. Corte SAP: 09/11/2026. Períodos del calendario fiscal del archivo; filtros propios.</p></div></div>
@@ -100,15 +101,15 @@
       <div class="yield-metrics" id="yield-summary"></div>
       <p class="panel-note" id="yield-coverage" role="status"></p>
       <div class="table-wrap yield-table"><table><caption class="sr-only">Rendimientos guardados por período, sin promediar ni sumar porcentajes</caption><thead><tr><th scope="col">Período</th><th scope="col" class="number">Desgerminación</th><th scope="col" class="number">Laminación</th><th scope="col" class="number">Molienda</th><th scope="col" class="number">Empaque</th><th scope="col" class="number">Global</th></tr></thead><tbody id="yield-rows"></tbody></table></div>
-      <details class="source-details"><summary>Fuente y alcance de los rendimientos</summary><p>Se muestran los valores calculados guardados en REND. BLANCO, REND. MEZCLA y REND. INTEGRAL. Cada etapa usa sus consumos y producciones; Global es el producto de las cuatro etapas. El acumulado de las tres hojas repite fórmulas y valores: se muestra una sola vez, sin atribuirlo a cada tipo, pendiente de validar el desglose. No se promedian porcentajes de días, semanas o meses.</p><p>El mes fiscal puede comenzar antes del mes calendario: octubre del ejercicio inicia el 28/09/2026. Las fechas del encabezado no modifican esta sección. Los vacíos no se reemplazan por cero y los valores superiores al 100 % se conservan tal como están en el archivo. Las metas de productividad no se aplican al rendimiento.</p><p>El libro contiene hojas históricas de 2018–2020 y fórmulas con errores en vistas antiguas y el simulador; no se incluyen en esta sección. Se conserva el archivo original. Los resultados son el corte guardado del libro, sin actualización ni recálculo automático de Excel.</p></details>
+      
     </section>
     <section class="panel detail product-panel" aria-labelledby="product-title">
-      <div class="panel-title"><div><h2 id="product-title">Detalle por producto</h2><p>Fuente BW: EJERCICIO 26-27.xlsx, filtrada a 0713 y conciliada con el PBIX. Se aplican los filtros de fecha y categoría.</p></div></div>
+      <div class="panel-title"><div><h2 id="product-title">Detalle por producto</h2><p>Volumen por producto para las fechas y la categoría seleccionadas.</p></div></div>
       <div class="product-tools"><div class="filter"><label for="product-search">Buscar SKU, producto, marca o categoría de origen</label><input id="product-search" type="search" placeholder="Ej.: DOGOURMET, H187 o Vacunos"></div><span id="product-count" role="status"></span></div>
       <div class="table-wrap product-table" tabindex="0" role="region" aria-label="Detalle por producto con desplazamiento"><table><caption class="sr-only">Filas de producto conciliadas entre Excel y Power BI</caption><thead><tr><th scope="col">Fecha</th><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Marca</th><th scope="col">Categoría de origen</th><th scope="col">Categoría del panel</th><th scope="col" class="number">Programa (TM)</th><th scope="col" class="number">Real (TM)</th><th scope="col">Fila Excel</th></tr></thead><tbody id="product-rows"></tbody></table></div>
-      <p class="panel-note">Perros se agrupa en Mascotas; Aves, Cerdos, Equinos, Vacunos y Bufalinos en ABA, según Power BI. Los volúmenes del Excel se dividen por 1000 para expresarlos en TM.</p>
+      <p class="panel-note">Perros se agrupa en Mascotas; Aves, Cerdos, Equinos, Vacunos y Bufalinos en ABA. Volúmenes expresados en toneladas.</p>
     </section>
-    <section class="panel detail" style="margin-top:24px"><div class="panel-title"><div><h2>Causas de incumplimiento diario</h2><p>Fuente: Observaciones semanas Chivacoa.xlsx. Se aplican las fechas y la categoría de cumplimiento.</p></div></div><div class="product-tools"><div class="filter"><label for="obs-week">Semana de observaciones</label><select id="obs-week"><option value="all">Todas las semanas</option></select></div><div class="filter"><label for="obs-search">Buscar en las observaciones</label><input id="obs-search" type="search" placeholder="Ej.: suministro eléctrico o SKU"></div><span id="obs-count" role="status"></span></div><div id="observations" class="observations"></div></section><footer><span>Chivacoa · Centro 0713</span><span>7 fuentes incorporadas · Solo planta Chivacoa 0713</span></footer>
+    <section class="panel detail" style="margin-top:24px"><div class="panel-title"><div><h2>Causas de incumplimiento diario</h2><p>Causas registradas para las fechas y la categoría seleccionadas.</p></div></div><div class="product-tools"><div class="filter"><label for="obs-week">Semana de observaciones</label><select id="obs-week"><option value="all">Todas las semanas</option></select></div><div class="filter"><label for="obs-search">Buscar en las observaciones</label><input id="obs-search" type="search" placeholder="Ej.: suministro eléctrico o SKU"></div><span id="obs-count" role="status"></span></div><div id="observations" class="observations"></div></section><footer><span>Chivacoa · Centro 0713</span><span>Empresas Polar · Cadena de suministro</span></footer>
     <p id="status" class="sr-only" role="status" aria-live="polite"></p>
   </main>
   </div>

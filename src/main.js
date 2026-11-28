@@ -1,3 +1,4 @@
+import './visuals.css';
 import './dashboard.js';
 import './updates.js';
 import { api } from './api-client.js';
@@ -10,7 +11,7 @@ function mount(data){
   window.appSession={canExport:user.role==='admin',isServer:true,exportCsv:api.exportCsv};
   if(!initialized){
     window.initializeDashboard(data);
-    window.initializeUpdates({admin:user.role==='admin',server:true,call:api.call,uploadFile:api.uploadFile,reload:()=>location.reload()},data);
+    window.initializeUpdates({admin:user.role==='admin',server:true,call:api.call,uploadFile:api.uploadFile,reload:async()=>{const refreshed=await api.data();window.initializeDashboard(refreshed,{preserveFilters:true});return refreshed;}},data);
     initialized=true;
   }
   $('account-name').textContent=user.username+' · '+(user.role==='admin'?'Administrador':'Solo consulta');
@@ -36,4 +37,4 @@ $('logout').addEventListener('click',async()=>{
 $('login-submit').disabled=true;$('login-submit').textContent='Comprobando sesión…';
 api.data().then(mount).catch(error=>{
   if(error.status!==401){$('login-error').textContent=error.message;$('login-error').hidden=false;}
-}).finally(()=>{$('login-submit').disabled=false;$('login-submit').textContent='Iniciar sesión';});
+}).finally(()=>{$('session-pending').hidden=true;if(!initialized)$('login-screen').hidden=false;$('login-submit').disabled=false;$('login-submit').textContent='Iniciar sesión';});

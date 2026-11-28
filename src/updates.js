@@ -2,7 +2,7 @@ window.initializeUpdates=function(api,initialData){
   const $=id=>document.getElementById(id),isAdmin=api.admin;
   let draft=null,currentVersion=initialData.publication?.version||'initial',checking=false;
   function dateLabel(v){return v?new Intl.DateTimeFormat('es-VE',{timeZone:'America/Caracas',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'Carga inicial';}
-  function publication(p){$('publication-date').textContent=p?.publishedAt?'Última actualización: '+dateLabel(p.publishedAt)+' · '+p.source:'Sin datos publicados todavía';}
+  function publication(p){$('publication-date').textContent=p?.publishedAt?'Última actualización: '+dateLabel(p.publishedAt):'Sin datos publicados todavía';}
   publication(initialData.publication);
   $('admin-updates').hidden=!isAdmin;
   $('local-upload-note').hidden=api.server;
@@ -34,7 +34,7 @@ window.initializeUpdates=function(api,initialData){
   $('cancel-import').addEventListener('click',()=>{clearDraft();$('upload-status').textContent='Revisión cancelada. No se publicaron cambios.';});
   $('publish-import').addEventListener('click',async()=>{
     if(!draft)return;const button=$('publish-import');button.disabled=true;$('upload-error').hidden=true;
-    try{await api.call('publishImport',draft.draftId);$('upload-status').textContent='Versión publicada. Actualizando el dashboard…';api.reload();}
+    try{await api.call('publishImport',draft.draftId);$('upload-status').textContent='Versión publicada. Actualizando el dashboard…';await refresh();}
     catch(e){error(e.message);button.disabled=false;}
   });
   async function history(){
@@ -50,17 +50,31 @@ window.initializeUpdates=function(api,initialData){
     const button=$('restore-version');
     if(button.dataset.confirm!==version){button.dataset.confirm=version;button.textContent='Confirmar restauración';$('upload-status').textContent='Presiona nuevamente para restaurar la versión seleccionada. La actual permanecerá en el historial.';return;}
     button.disabled=true;
-    try{await api.call('restoreVersion',version);api.reload();}catch(e){error(e.message);button.disabled=false;}
+    try{await api.call('restoreVersion',version);await refresh();}catch(e){error(e.message);button.disabled=false;}
   });
   $('version-history').addEventListener('change',()=>{$('restore-version').dataset.confirm='';$('restore-version').textContent='Restaurar versión';});
-  $('load-new-version').addEventListener('click',api.reload);
+  $('load-new-version').addEventListener('click',refresh);
   async function check(){
     if(!api.server||checking||document.hidden)return;checking=true;
     try{const p=await api.call('getPublication');$('new-publication').hidden=p.version===currentVersion;if(p.version!==currentVersion)$('new-publication-text').textContent='Hay una actualización publicada el '+dateLabel(p.publishedAt)+'.';}
     catch(e){$('publication-connection').textContent='No se pudo comprobar si hay actualizaciones. Intenta nuevamente con Actualizar datos.';}
     finally{checking=false;}
   }
-  $('check-updates').addEventListener('click',async()=>{if(!api.server){$('publication-connection').textContent='No hay conexión con el servidor.';return;}api.reload();});
+  async function refresh(){
+    if(checking)return;checking=true;
+    const button=$('check-updates'),label=button.querySelector('span');
+    button.disabled=true;button.setAttribute('aria-busy','true');label.textContent='Actualizando…';
+    $('publication-connection').textContent='Consultando la última versión. Puedes seguir viendo tus indicadores.';
+    try{
+      const data=await api.reload();
+      const changed=currentVersion!==data.publication?.version;
+      currentVersion=data.publication?.version||'initial';publication(data.publication);$('new-publication').hidden=true;
+      if(changed){clearDraft();await history();}
+      $('publication-connection').textContent=changed?'Indicadores actualizados con la nueva publicación.':'Datos al día. Ya estás viendo la última versión publicada.';
+    }catch(e){$('publication-connection').textContent=e.status===401?'La sesión venció. Vuelve a iniciar sesión para actualizar.':e.message+' Se conserva la vista actual.';}
+    finally{checking=false;button.disabled=false;button.removeAttribute('aria-busy');label.textContent='Actualizar datos';}
+  }
+  $('check-updates').addEventListener('click',refresh);
   setInterval(check,60000);document.addEventListener('visibilitychange',check);
   if(isAdmin&&api.server){
     api.call('getImportConfiguration').then(c=>{$('processor-status').textContent=c.configured?'Procesamiento configurado · XLSX y PBIX hasta 10 MB':'Falta conectar el procesador de archivos antes de cargar. Consulta la guía de instalación.';}).catch(e=>error(e.message));

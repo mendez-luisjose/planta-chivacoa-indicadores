@@ -1,0 +1,4 @@
+Logo Empresas Polar. Fuente: Summa, agencia de branding.
+https://info.summa.es/es/es/agencia-de-branding-en-latinoamerica
+Imagen original: https://info.summa.es/hs-fs/hubfs/LOGO%20EMPRESAS%20POLAR%20WebLatina-09.png
+Integrado en base64 para funcionar localmente y en Apps Script sin dependencias remotas.

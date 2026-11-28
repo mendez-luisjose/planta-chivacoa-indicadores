@@ -1,9 +1,17 @@
 node_modules/
 dist/
+.vercel/
 .env
 .env.*
 !.env.example
+__pycache__/
+*.pyc
+.venv/
 *.xlsx
 *.xls
 *.pbix
+*.csv
 private/
+datos/
+Data.html
+Vista-previa.html

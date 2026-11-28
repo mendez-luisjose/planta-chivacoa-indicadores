@@ -115,7 +115,7 @@ def public_config():
 async def login(request:Request,response:Response):
     csrf(request);payload=await small_json(request)
     username=str(payload.get('username','')).strip().lower();password=str(payload.get('password',''))
-    if username not in ['admin','consultar'] or not password or len(password)>256:raise HTTPException(401,'Usuario o contraseña incorrectos.')
+    if username not in ['admin','consulta','consultar'] or not password or len(password)>256:raise HTTPException(401,'Usuario o contraseña incorrectos.')
     email=os.environ.get('AUTH_ADMIN_EMAIL' if username=='admin' else 'AUTH_VIEWER_EMAIL','')
     if not email:raise HTTPException(503,'Falta configurar las cuentas autorizadas en el servidor.')
     c=config();session=await run_in_threadpool(lambda:sb('/auth/v1/token?grant_type=password','POST',{'email':email,'password':password},token=c['SUPABASE_ANON_KEY']).json())
